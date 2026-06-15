@@ -1,0 +1,29 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Subscription {
+  id            String   @id @default(uuid())
+  userId        String   // Clerk User ID (for multi-tenant data partitioning)
+  name          String   // Service/Subscription name
+  price         Float    // Billing price
+  currency      String   @default("USD")
+  billing       String   // "Monthly" or "Yearly"
+  category      String   @default("Other")
+  paymentMethod String?  // e.g. "Visa ending in 8530"
+  status        String   @default("active") // "active", "paused", "cancelled"
+  startDate     DateTime @default(now())
+  renewalDate   DateTime // Next billing date
+  color         String   @default("#f6eecf") // Card background hex color
+  serviceKey    String   @default("other") // Match key in popular services list (e.g. spotify, netflix)
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([userId])
+}
